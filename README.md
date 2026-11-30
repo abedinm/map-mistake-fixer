@@ -19,6 +19,14 @@ npm install
 npm run dev
 ```
 
+## Test
+
+```bash
+npm test
+```
+
+Unit tests cover the diagnosis rules in `src/diagnosis.js`.
+
 ## Build
 
 ```bash
@@ -30,3 +38,4 @@ npm run build
 - React
 - Vite
 - Lucide React
+- Vitest (unit tests)
