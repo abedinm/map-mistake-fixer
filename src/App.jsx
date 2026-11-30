@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -338,8 +338,16 @@ function App() {
   const [diagnosis, setDiagnosis] = useState(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const inputRef = useRef(null)
+  const scanIdRef = useRef(0)
 
   const canAnalyze = Boolean(preview)
+
+  // Each preview is an object URL holding the whole image in memory; release
+  // it as soon as it is replaced or cleared.
+  useEffect(() => {
+    if (!preview) return undefined
+    return () => URL.revokeObjectURL(preview)
+  }, [preview])
 
   const visualClues = useMemo(() => {
     if (!clues) return ['Upload a screenshot to scan visual clues.']
@@ -359,8 +367,19 @@ function App() {
     setPreview(url)
     setDiagnosis(null)
     setClues(null)
+    const scanId = ++scanIdRef.current
     const scanned = await analyzePixels(url)
-    setClues(scanned)
+    // A newer upload (or a reset) may have happened while this one was being
+    // scanned; only the latest scan may set the clues.
+    if (scanId === scanIdRef.current) setClues(scanned)
+  }
+
+  const reset = () => {
+    scanIdRef.current += 1
+    setPreview('')
+    setFile(null)
+    setClues(null)
+    setDiagnosis(null)
   }
 
   const analyze = async () => {
@@ -446,7 +465,12 @@ function App() {
               type="file"
               accept="image/*"
               hidden
-              onChange={(event) => handleFile(event.target.files[0])}
+              onChange={(event) => {
+                handleFile(event.target.files[0])
+                // Clear the input so choosing the same file again (e.g. after
+                // Reset) still fires a change event.
+                event.target.value = ''
+              }}
             />
           </section>
 
@@ -488,12 +512,7 @@ function App() {
               <h2><AlertTriangle size={19} /> Screenshot clues</h2>
               <button
                 className="mini"
-                onClick={() => {
-                  setPreview('')
-                  setFile(null)
-                  setClues(null)
-                  setDiagnosis(null)
-                }}
+                onClick={reset}
               >
                 <RefreshCcw size={15} /> Reset
               </button>
