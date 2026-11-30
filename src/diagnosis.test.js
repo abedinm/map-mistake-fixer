@@ -81,6 +81,17 @@ describe('classifyIssue — Google Earth Engine', () => {
     expect(classify(GEE, 'Export to Drive timed out')).toBe('gee-export')
   })
 
+  it('sends export errors to the export fix even though they say "error"', () => {
+    expect(classify(GEE, 'Error: Export too large: specified 2000000000 pixels (max: 100000000). ' +
+      'Specify higher maxPixels value if you intend to export a large area.')).toBe('gee-export')
+    expect(classify(GEE, 'Export.image.toDrive failed with an error in the Tasks tab')).toBe('gee-export')
+    expect(classify(GEE, 'Too many pixels in the region', { clues: { darkRatio: 0.5 } })).toBe('gee-export')
+  })
+
+  it('still prefers the band fix when an export fails on a missing band', () => {
+    expect(classify(GEE, "Export failed: Image.select: Pattern 'B4' did not match any bands")).toBe('gee-band')
+  })
+
   it('spots a blank map', () => {
     expect(classify(GEE, 'The map stays blank after running')).toBe('gee-blank')
   })

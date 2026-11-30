@@ -54,6 +54,10 @@ export function classifyIssue({ software, clues, symptomText, fileName }) {
     if (codeHints || visual.darkRatio > 0.38) {
       if (/band|b4|b3|b2|select|pattern/.test(text)) return 'gee-band'
       if (/getinfo|client|server|computedobject|mapped function/.test(text)) return 'gee-client'
+      // Export failures are reported as errors too ("Error: Export too large ...
+      // Specify higher maxPixels"), so they also trip codeHints. Send them to
+      // the export fix rather than the generic ImageCollection one.
+      if (/export|maxpixels|too many pixels|todrive|toasset/.test(text)) return 'gee-export'
       return 'gee-collection'
     }
     if (exportHints) return 'gee-export'
