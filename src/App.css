@@ -292,6 +292,16 @@ textarea {
   font-weight: 900;
 }
 
+.upload-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #8a1f11;
+  background: #fde8e4;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
 .empty-state {
   display: grid;
   place-items: center;

@@ -75,6 +75,7 @@ function App() {
   const [preview, setPreview] = useState('')
   const [symptomText, setSymptomText] = useState('')
   const [clues, setClues] = useState(null)
+  const [uploadError, setUploadError] = useState('')
   const [diagnosis, setDiagnosis] = useState(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const inputRef = useRef(null)
@@ -102,6 +103,13 @@ function App() {
 
   const handleFile = async (selectedFile) => {
     if (!selectedFile) return
+    // The file picker filters by accept="image/*", but dragging a file onto
+    // the drop zone bypasses that, so check here as well.
+    if (!selectedFile.type.startsWith('image/')) {
+      setUploadError(`"${selectedFile.name}" is not an image. Upload a PNG, JPG or WebP screenshot.`)
+      return
+    }
+    setUploadError('')
     const url = URL.createObjectURL(selectedFile)
     setFile(selectedFile)
     setPreview(url)
@@ -110,12 +118,21 @@ function App() {
     const scanId = ++scanIdRef.current
     const scanned = await analyzePixels(url)
     // A newer upload (or a reset) may have happened while this one was being
-    // scanned; only the latest scan may set the clues.
-    if (scanId === scanIdRef.current) setClues(scanned)
+    // scanned; only the latest scan may use the result.
+    if (scanId !== scanIdRef.current) return
+    if (!scanned) {
+      // image type, but the browser could not decode it
+      setUploadError(`"${selectedFile.name}" could not be read as an image. Try a PNG or JPG.`)
+      setPreview('')
+      setFile(null)
+      return
+    }
+    setClues(scanned)
   }
 
   const reset = () => {
     scanIdRef.current += 1
+    setUploadError('')
     setPreview('')
     setFile(null)
     setClues(null)
@@ -257,6 +274,7 @@ function App() {
                 <RefreshCcw size={15} /> Reset
               </button>
             </div>
+            {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
             <div className="clue-list">
               {visualClues.map((clue) => <span key={clue}>{clue}</span>)}
             </div>
